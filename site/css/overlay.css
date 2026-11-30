@@ -10,7 +10,7 @@
   --miss: #ff9a8f;
   --plus: #8fe3ae;
   --thyme: #5edc1f;
-  --snow: #a6d6ff;
+  --snow: #2fa8ff;
   --glare: #ff2b2b;
   --cell: 40px;
 }
@@ -272,13 +272,20 @@ body {
   animation: heart-reds 8s linear var(--phase, 0s) infinite;
 }
 @keyframes heart-reds { to { background-position: 0 0, 240px 0; } }
+/* higashi_vo: насыщенный ледяной голубой (не сливается с белым), мягкий глянец, подсветка в цвет букв и сердцебиение —
+   двойная вспышка яркости «тук-тук» и пауза; размер ника не меняется */
+@property --beat { syntax: '<number>'; inherits: false; initial-value: 1; }
 .snow, .list li.first .name.snow {
-  background: linear-gradient(105deg, var(--snow) 0 46.5%, #fff 49.5% 50.5%, var(--snow) 53.5% 100%) -230px 0 /
-    400px 100%;
+  background:
+    linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .12) 54%, rgba(0, 0, 0, .05) 56%, rgba(0, 0, 0, .3)),
+    linear-gradient(90deg, var(--snow), #7fd8ff 50%, var(--snow));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-  animation: snow-glint 6s ease-in-out var(--phase, 0s) infinite;
+  filter: url(#glow) brightness(var(--beat));
+  animation: heartbeat 1.2s linear var(--phase, 0s) infinite;
 }
-@keyframes snow-glint { 0%, 70% { background-position: -230px 0; } 100% { background-position: 20px 0; } }
+@keyframes heartbeat {
+  0% { --beat: 1; } 8% { --beat: 2.1; } 18% { --beat: 1.1; } 27% { --beat: 1.75; } 45%, 100% { --beat: 1; }
+}
 .glare, .list li.first .name.glare {
   background:
     linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .12) 54%, rgba(0, 0, 0, .05) 56%, rgba(0, 0, 0, .3)),
