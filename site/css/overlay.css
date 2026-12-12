@@ -272,6 +272,15 @@ body {
   animation: heart-reds 8s linear var(--phase, 0s) infinite;
 }
 @keyframes heart-reds { to { background-position: 0 0, 240px 0; } }
+.sakura, .list li.first .name.sakura {
+  background:
+    linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .12) 54%, rgba(0, 0, 0, .05) 56%, rgba(0, 0, 0, .3)),
+    linear-gradient(90deg, #ff4fae, #ff9ad5, #ff2d96, #ffc2e6, #e61e86, #ff4fae) 0 0 / 200px 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  filter: url(#glow);
+  animation: sakura 4s linear var(--phase, 0s) infinite;
+}
+@keyframes sakura { to { background-position: 0 0, 200px 0; } }
 /* higashi_vo: насыщенный ледяной голубой (не сливается с белым), мягкий глянец, подсветка в цвет букв и сердцебиение —
    двойная вспышка яркости «тук-тук» и пауза; размер ника не меняется */
 @property --beat { syntax: '<number>'; inherits: false; initial-value: 1; }

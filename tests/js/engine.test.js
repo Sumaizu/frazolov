@@ -406,7 +406,8 @@ test('чат: смайлики Twitch доходят до ленты', () => {
 test('чат: особые ники узнаются по логину — те же, что в других играх', () => {
   const { game } = startRound();
   eq(Array.from(STARS), [['sumaizu', 'rainbow'], ['sukoshissrb', 'white'], ['fra3a', 'thyme'],
-    ['welovegames', 'heart'], ['higashi_vo', 'snow'], ['renozis', 'glare'], ['sulffur_', 'gem']]);
+    ['welovegames', 'heart'], ['higashi_vo', 'snow'], ['renozis', 'glare'], ['sulffur_', 'gem'],
+    ['seruka', 'sakura']]);
   game.feed('Sumaizu', 'привет', { login: 'sumaizu' });
   game.feed('Петя', 'привет', { login: 'petya' });
   game.feed('Ник На Кириллице', 'привет', { login: 'sumaizu' });
