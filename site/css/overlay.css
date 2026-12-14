@@ -281,6 +281,15 @@ body {
   animation: sakura 4s linear var(--phase, 0s) infinite;
 }
 @keyframes sakura { to { background-position: 0 0, 200px 0; } }
+.lime, .list li.first .name.lime {
+  background:
+    linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .12) 54%, rgba(0, 0, 0, .05) 56%, rgba(0, 0, 0, .3)),
+    linear-gradient(100deg, #18d846, #18d846 38%, #b8ff7a 47%, #f4ffe0 50%, #b8ff7a 53%, #18d846 62%, #18d846) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  filter: url(#glow);
+  animation: lime 3s ease-in-out var(--phase, 0s) infinite;
+}
+@keyframes lime { 0% { background-position: 0 0, 100% 0; } 70%, 100% { background-position: 0 0, 0 0; } }
 /* higashi_vo: насыщенный ледяной голубой (не сливается с белым), мягкий глянец, подсветка в цвет букв и сердцебиение —
    двойная вспышка яркости «тук-тук» и пауза; размер ника не меняется */
 @property --beat { syntax: '<number>'; inherits: false; initial-value: 1; }
