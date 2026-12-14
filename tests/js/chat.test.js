@@ -216,8 +216,8 @@ test('читатель: после обрыва приходит снова са
   ok(chat.status.text.includes('повтор через 2 с'), chat.status.text);
 });
 
-test('читатель: Twitch просит переподключиться или молчит слишком долго', () => {
-  const { chat, sockets, pending, fire, clock } = setup();
+test('читатель: Twitch просит переподключиться', () => {
+  const { chat, sockets, pending, fire } = setup();
   chat.start();
   sockets[0].open();
   sockets[0].receive(JOINED + '\r\n');
@@ -227,14 +227,88 @@ test('читатель: Twitch просит переподключиться и�
   fire(pending(2)[0]);
   sockets[1].open();
   sockets[1].receive(JOINED + '\r\n');
-  clock.t += 100;
-  fire(pending(30)[0]);
   eq(chat.status.state, 'connected');
-  clock.t += 400;
-  fire(pending(30)[0]);
-  ok(sockets[1].closed);
+});
+
+test('читатель: в тихом чате сам проверяет связь, живое соединение не трогает', () => {
+  const { chat, sockets, pending, fire, clock } = setup();
+  chat.start();
+  sockets[0].open();
+  sockets[0].receive(JOINED + '\r\n');
+  for (let i = 0; i < 30; i++) {
+    clock.t += 10;
+    fire(pending(10)[0]);
+    if (lastOf(sockets[0].sent) === 'PING :tmi.twitch.tv') sockets[0].receive(':tmi.twitch.tv PONG tmi.twitch.tv :tmi.twitch.tv\r\n');
+  }
+  ok(sockets[0].sent.includes('PING :tmi.twitch.tv'), sockets[0].sent);
+  ok(!sockets[0].closed);
+  eq([sockets.length, chat.status.state], [1, 'connected']);
+});
+
+test('читатель: пропал интернет — соединение молчит, через 45 с подключается заново', () => {
+  const { chat, sockets, pending, fire, clock } = setup();
+  chat.start();
+  sockets[0].open();
+  sockets[0].receive(JOINED + '\r\n');
+  for (let i = 0; i < 4; i++) {
+    clock.t += 10;
+    fire(pending(10)[0]);
+  }
+  eq(chat.status.state, 'connected');
+  ok(sockets[0].sent.includes('PING :tmi.twitch.tv'), sockets[0].sent);
+  clock.t += 10;
+  fire(pending(10)[0]);
+  ok(sockets[0].closed);
   eq(chat.status.state, 'error');
-  ok(chat.status.text.includes('молчит'), chat.status.text);
+  ok(chat.status.text.includes('связь пропала'), chat.status.text);
+  fire(pending(2)[0]);
+  eq(sockets.length, 2);
+});
+
+test('читатель: не дождался входа в чат за 20 с — пробует снова', () => {
+  const { chat, sockets, pending, fire, clock } = setup();
+  chat.start();
+  clock.t += 10;
+  fire(pending(10)[0]);
+  eq(chat.status.state, 'connecting');
+  clock.t += 10;
+  fire(pending(10)[0]);
+  ok(sockets[0].closed);
+  eq(chat.status.state, 'error');
+  ok(chat.status.text.includes('не отвечает'), chat.status.text);
+});
+
+test('читатель: без интернета повторяет не реже раза в 15 с, а когда сеть вернулась — сразу', () => {
+  const { chat, sockets, pending, fire } = setup();
+  chat.start();
+  const waits = [];
+  for (let i = 0; i < 6; i++) {
+    lastOf(sockets).drop();
+    const job = pending().find((j) => j.sec !== 10);
+    waits.push(job.sec);
+    fire(job);
+  }
+  eq(waits, [2, 4, 8, 15, 15, 15]);
+  lastOf(sockets).drop();
+  const before = sockets.length;
+  dispatchEvent(new Event('online'));
+  eq(sockets.length, before + 1);
+  eq(chat.status.state, 'connecting');
+  lastOf(sockets).drop();
+  ok(chat.status.text.includes('повтор через 2 с'), chat.status.text);
+  chat.stop();
+  dispatchEvent(new Event('online'));
+  eq(sockets.length, before + 1);
+});
+
+test('читатель: сеть мигнула, а соединение живо — только проверяет его', () => {
+  const { chat, sockets } = setup();
+  chat.start();
+  sockets[0].open();
+  sockets[0].receive(JOINED + '\r\n');
+  chat.wake();
+  eq([sockets.length, lastOf(sockets[0].sent)], [1, 'PING :tmi.twitch.tv']);
+  chat.stop();
 });
 
 test('читатель: «стоп» закрывает соединение и больше не пробует', () => {

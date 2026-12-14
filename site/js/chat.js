@@ -1,6 +1,9 @@
 export const CHAT_URL = 'wss://irc-ws.chat.twitch.tv:443';
-const SILENCE_LIMIT = 360;
-const WATCH_EVERY = 30;
+const WATCH_EVERY = 10;
+const PING_AFTER = 20;
+const SILENCE_LIMIT = 45;
+const JOIN_LIMIT = 20;
+const BACKOFF_MAX = 15;
 const TAG_ESC = { s: ' ', ':': ';', '\\': '\\', r: '\r', n: '\n' };
 
 function unescapeTag(value) {
@@ -111,15 +114,33 @@ export class TwitchChat {
     this._cancelRetry = null;
     this._cancelWatch = null;
     this._last = 0;
+    this._opened = 0;
+    this._online = null;
   }
 
   start() {
     this._running = true;
+    if (!this._online && typeof addEventListener === 'function') {
+      this._online = () => this.wake();
+      addEventListener('online', this._online);
+    }
+    this._connect();
+  }
+
+  wake() {
+    if (!this._running) return;
+    if (this.status.state === 'connected' && this._ws) {
+      this._ping(this._ws);
+      return;
+    }
+    this._backoff = 2;
     this._connect();
   }
 
   stop() {
     this._running = false;
+    if (this._online) removeEventListener('online', this._online);
+    this._online = null;
     this._drop();
     this._set('off', 'остановлено');
   }
@@ -163,7 +184,7 @@ export class TwitchChat {
       return;
     }
     this._ws = ws;
-    this._last = this.clock();
+    this._last = this._opened = this.clock();
     ws.onopen = () => {
       if (ws !== this._ws) return;
       ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
@@ -189,10 +210,20 @@ export class TwitchChat {
 
   _watch() {
     this._cancelWatch = this.later(() => {
-      if (!this._ws) return;
-      if (this.clock() - this._last > SILENCE_LIMIT) this._fail('Twitch молчит дольше 6 минут');
-      else this._watch();
+      const ws = this._ws;
+      if (!ws) return;
+      const now = this.clock();
+      if (this.status.state !== 'connected' && now - this._opened >= JOIN_LIMIT) this._fail('Twitch не отвечает');
+      else if (now - this._last >= SILENCE_LIMIT) this._fail('связь пропала');
+      else {
+        if (now - this._last >= PING_AFTER) this._ping(ws);
+        this._watch();
+      }
     }, WATCH_EVERY);
+  }
+
+  _ping(ws) {
+    quietly(() => ws.send('PING :tmi.twitch.tv'));
   }
 
   _fail(reason) {
@@ -205,7 +236,7 @@ export class TwitchChat {
     if (this._cancelWatch) this._cancelWatch();
     this._cancelWatch = null;
     const wait = this._backoff;
-    this._backoff = Math.min(this._backoff * 2, 60);
+    this._backoff = Math.min(this._backoff * 2, BACKOFF_MAX);
     this._set('error', 'нет связи с чатом (' + reason + ') — повтор через ' + wait + ' с');
     this._cancelRetry = this.later(() => {
       this._cancelRetry = null;
