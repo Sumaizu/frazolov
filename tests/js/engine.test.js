@@ -300,6 +300,17 @@ test('команды: только для стримера и модератор
   eq(game.state, 'playing');
 });
 
+test('команды: Sumaizu управляет игрой на любом канале, даже без галочки; сброс — только у себя', () => {
+  const { game } = fresh();
+  game.configure(clean({ chat_commands: false, channel: 'streamer' }));
+  eq(game.feed('Самозванец', '!фразолов-пауза', { login: 'samozvanec', mod: true }), null);
+  eq(game.feed('Sumaizu', '!фразолов-пауза', { login: 'sumaizu' }).command, 'pause');
+  eq(game.state, 'paused');
+  eq(game.feed('Sumaizu', '!фразолов-сброс', { login: 'sumaizu', mod: true }), null);
+  game.configure(clean({ chat_commands: false, channel: 'sumaizu' }));
+  eq(game.feed('Sumaizu', '!фразолов-сброс', { login: 'sumaizu' }).command, 'reset');
+});
+
 test('настройки на ходу: подсказки и лимит времени действуют сразу, пауза — со следующего раунда', () => {
   const { game, clock } = fresh({ phrases: ['кот ест торт'], settings: { hint_every: 20, pause: 20 } });
   const start = clock.t;
