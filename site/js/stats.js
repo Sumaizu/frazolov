@@ -5,7 +5,7 @@ const ROOM_RE = /^\d+$/;
 export function playNote(game, settings, embedded, room) {
   if (!settings.channel || !ROOM_RE.test(room || '')) return null;
   return { game, channel: settings.channel, mode: settings.mini ? 'mini' : settings.webcam, place: embedded ? 'browser' : 'obs',
-    room };
+    room, bot: settings.chat_bot !== false };
 }
 
 function send(path, note, host) {
@@ -37,4 +37,19 @@ export class PlayTracker {
     this.last = this.clock();
     return true;
   }
+}
+
+export function chatNote(game, settings, room, said) {
+  if (!said || !settings.channel || settings.chat_bot === false || !ROOM_RE.test(room || '')) return null;
+  return { game, channel: settings.channel, room, kind: said.kind, data: said.data };
+}
+
+export function reportChat(note, host = location.hostname) {
+  return send('/event', note, host);
+}
+
+export function chatEvent(event) {
+  if (event.type !== 'round_end' || !event.scores || !event.scores.length) return null;
+  const best = event.scores[0];
+  return { kind: 'раунд', data: { round: event.round, nick: best.name, points: best.pts } };
 }

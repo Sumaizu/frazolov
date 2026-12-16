@@ -1,6 +1,7 @@
 export const DEFAULTS = {
   channel: '',
   chat_commands: true,
+  chat_bot: true,
   pause: 20,
   hint_every: 20,
   round_time: 0,
@@ -48,6 +49,7 @@ export function clean(raw) {
   const d = DEFAULTS, s = {};
   s.channel = channel(raw.channel);
   s.chat_commands = flag(raw.chat_commands, d.chat_commands);
+  s.chat_bot = flag(raw.chat_bot, d.chat_bot);
   s.pause = int(raw.pause, d.pause, 3, 3600);
   s.hint_every = int(raw.hint_every, d.hint_every, 0, 3600);
   if (s.hint_every) s.hint_every = Math.max(HINT_MIN, s.hint_every);

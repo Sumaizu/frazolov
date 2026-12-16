@@ -379,7 +379,7 @@ test('страница: при первом заходе — пример, ре�
   eq(home.getAttribute('href'), 'https://gamesonstream.ru/');
   ok(home.querySelector('img').naturalWidth > 0, 'логотип загрузился');
   const commands = all(w, '.check code').map((node) => node.textContent);
-  eq(commands, ['!фразолов-раунд', '!фразолов-пауза', '!фразолов-сброс']);
+  eq(commands, ['!фразолов-раунд', '!фразолов-пауза', '!фразолов-сброс', '!игры', '!правила', '!команды', '!баг']);
   frame.remove();
   forget();
 });

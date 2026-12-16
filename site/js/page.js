@@ -3,7 +3,7 @@ import { clean, fromQuery, toQuery } from './config.js';
 const STORAGE_KEY = 'frazolov.settings';
 const NUMBERS = ['pause', 'hint_every', 'round_time', 'reset_hour', 'reset_hours', 'volume'];
 const TEXTS = ['reset_mode'];
-const FLAGS = ['chat_commands', 'sound', 'mini'];
+const FLAGS = ['chat_commands', 'chat_bot', 'sound', 'mini'];
 const DATE_MODES = ['day', 'week', 'month'];
 const SYNC_MS = 500;
 const RESET_CONFIRM_MS = 4000;
